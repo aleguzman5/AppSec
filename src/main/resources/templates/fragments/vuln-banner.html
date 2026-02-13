@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <div th:fragment="vulnBanner(name)" class="vuln-banner" data-banner>
+    <div class="vuln-banner__content">
+      <span class="vuln-banner__tag">Vulnerability Found</span>
+      <strong class="vuln-banner__name" th:text="${name}">Challenge</strong>
+      <span class="vuln-banner__hint">Check DevTools for details.</span>
+    </div>
+    <button class="vuln-banner__close" type="button" aria-label="Dismiss" data-banner-close>
+      ×
+    </button>
+  </div>
+</body>
+</html>

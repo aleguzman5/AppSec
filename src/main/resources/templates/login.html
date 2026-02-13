@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tiny Vulnerable App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="page-stack">
+    <header class="topbar">
+      <div class="topbar__brand">
+        <a class="badge brand-link" href="/">EverythingMart</a>
+      </div>
+    </header>
+    <div class="page-banner"
+         th:if="${vulnerabilityName != null and !#strings.isEmpty(vulnerabilityName)}">
+      <div th:replace="fragments/vuln-banner :: vulnBanner(${vulnerabilityName})"></div>
+    </div>
+    <main class="page">
+      <section class="card brand">
+        <h1>Customer Login</h1>
+        <p>Sign in to manage orders, track deliveries, and keep your cart ready.</p>
+      </section>
+
+      <section class="card">
+        <form class="form" method="post" action="/login">
+          <label>
+            Username
+            <input name="username" autocomplete="username" placeholder="admin" />
+          </label>
+          <label>
+            Password
+            <input name="password" type="password" autocomplete="current-password" placeholder="password" />
+          </label>
+          <button type="submit">Login</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const closeBtn = document.querySelector("[data-banner-close]");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => {
+        const banner = closeBtn.closest("[data-banner]");
+        if (banner) {
+          banner.remove();
+        }
+      });
+    }
+  </script>
+</body>
+</html>

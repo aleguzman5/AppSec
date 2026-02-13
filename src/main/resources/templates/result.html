@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login Result</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="page-stack">
+    <div class="page-banner"
+         th:if="${vulnerabilityName != null and !#strings.isEmpty(vulnerabilityName)}">
+      <div th:replace="fragments/vuln-banner :: vulnBanner(${vulnerabilityName})"></div>
+    </div>
+    <main class="page">
+      <section class="card">
+        <span class="result-flag">Result</span>
+        <h1 th:text="${message}">Result</h1>
+        <p><a href="/">Back</a></p>
+      </section>
+
+      <section class="card" th:if="${sql != null}">
+        <h3>SQL executed</h3>
+        <pre th:text="${sql}"></pre>
+
+        <div th:if="${error != null}">
+          <h3>Error</h3>
+          <pre th:text="${error}"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const closeBtn = document.querySelector("[data-banner-close]");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => {
+        const banner = closeBtn.closest("[data-banner]");
+        if (banner) {
+          banner.remove();
+        }
+      });
+    }
+  </script>
+</body>
+</html>

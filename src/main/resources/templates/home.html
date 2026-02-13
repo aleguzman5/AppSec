@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EverythingMart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="home-body">
+  <div class="home-shell">
+    <header class="topbar">
+      <div class="topbar__brand">
+        <a class="badge" href="/">EverythingMart</a>
+        <h1>EverythingMart</h1>
+        <p>Your everyday essentials, starting with the cleanest corner.</p>
+      </div>
+      <form class="topbar__search" method="get" action="/">
+        <label class="search">
+          <span class="search__label">Search products</span>
+          <input name="q" type="search" placeholder="Search EverythingMart"
+                 th:value="${query}">
+          <button type="submit">Search</button>
+        </label>
+      </form>
+      <div class="topbar__actions">
+        <a class="btn-outline" href="/login">Login</a>
+      </div>
+    </header>
+
+    <div class="results-bar">
+      <span th:text="${resultCount + ' of ' + totalCount + ' products'}">9 of 9 products</span>
+      <span class="results-bar__query" hidden>
+        Results for: <span class="results-bar__query-text" data-search-query></span>
+      </span>
+      <a th:if="${query != null and !#strings.isEmpty(query)}" href="/">Clear search</a>
+    </div>
+
+    <div class="page-banner"
+         th:if="${vulnerabilityName != null and !#strings.isEmpty(vulnerabilityName)}">
+      <div th:replace="fragments/vuln-banner :: vulnBanner(${vulnerabilityName})"></div>
+    </div>
+
+    <div class="modal" id="xss-modal" th:if="${simulateXssAlert}">
+      <div class="modal__backdrop"></div>
+      <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="xss-title">
+        <a class="badge" href="/">Simulated Alert</a>
+        <h2 id="xss-title">DOM XSS payload detected</h2>
+        <p class="meta">This is a safe simulation. No script was executed in the browser.</p>
+        <button class="modal__close" type="button">Dismiss</button>
+      </div>
+    </div>
+
+    <div class="empty-state"
+         th:if="${#lists.isEmpty(products)}">
+      <h2>No matches found</h2>
+      <p>Try a different keyword or clear the search to see everything.</p>
+    </div>
+
+    <main class="product-grid">
+      <section class="card product" th:each="product : ${products}">
+        <img class="product__image" th:src="${product.image()}" th:alt="${product.name()}">
+        <a class="badge" href="/" th:text="${product.category()}">Category</a>
+        <h2 th:text="${product.name()}">Product</h2>
+        <p class="meta" th:text="${product.description()}">Description</p>
+        <div class="product__meta">
+          <span class="product__price" th:text="${product.price()}">$0.00</span>
+          <span class="product__size" th:text="${product.size()}">Size</span>
+        </div>
+        <button type="button" disabled>Add to cart</button>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const query = params.get("q");
+    if (query) {
+      const queryTarget = document.querySelector("[data-search-query]");
+      const queryWrapper = document.querySelector(".results-bar__query");
+      if (queryTarget && queryWrapper) {
+        queryTarget.textContent = query;
+        queryWrapper.hidden = false;
+      }
+    }
+
+    const closeBtn = document.querySelector("[data-banner-close]");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => {
+        const banner = closeBtn.closest("[data-banner]");
+        if (banner) {
+          banner.remove();
+        }
+      });
+    }
+
+    const modal = document.getElementById("xss-modal");
+    if (modal) {
+      const dismiss = modal.querySelector(".modal__close");
+      const backdrop = modal.querySelector(".modal__backdrop");
+      const closeModal = () => modal.remove();
+      if (dismiss) {
+        dismiss.addEventListener("click", closeModal);
+      }
+      if (backdrop) {
+        backdrop.addEventListener("click", closeModal);
+      }
+    }
+  </script>
+</body>
+</html>
